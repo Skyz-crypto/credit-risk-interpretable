@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/raw/*.csv
+data/processed/*.parquet
+models/*.joblib
+reports/figures/*.png
+reports/*.csv
+.DS_Store
+.ipynb_checkpoints/
+mlruns/
+.pytest_cache/
+.pipcache/
