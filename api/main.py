@@ -1,13 +1,19 @@
 """
-API de scoring con explicacion incluida (FastAPI).
-Ejecutar: uvicorn api.main:app --reload
-Requiere haber corrido antes `python pipeline.py` para generar los
-artefactos en models/.
+Scoring API with explanation included (FastAPI).
+Run: uvicorn api.main:app --reload
+Requires running `python pipeline.py` first to generate the artifacts in
+models/.
 """
+from contextlib import asynccontextmanager
+from pathlib import Path
+
 import joblib
 import pandas as pd
 import shap
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from api.schemas import ClientRequest, ScoreResponse
 from src.data.load_data import load_config
@@ -15,10 +21,6 @@ from src.interpretability.shap_explainer import explain_single_client
 from src.rules.hard_rules import evaluate_hard_rules
 from src.utils.financial import calculate_debt_to_income
 
-app = FastAPI(title="Credit Risk Scoring API", version="1.0")
-
-MODEL_PATH = "models/xgboost_model.joblib"
-ENCODED_COLUMNS_PATH = "models/encoded_columns.joblib"
 DECISION_THRESHOLD = 0.5
 
 model = None
@@ -27,30 +29,47 @@ encoded_columns = None
 config = None
 
 
-@app.on_event("startup")
 def load_artifacts():
     global model, explainer, encoded_columns, config
-    model = joblib.load(MODEL_PATH)
-    encoded_columns = joblib.load(ENCODED_COLUMNS_PATH)
-    explainer = shap.TreeExplainer(model)
     config = load_config()
+    models_dir = Path(config["paths"]["model_output_dir"])
+    model = joblib.load(models_dir / "xgboost_model.joblib")
+    encoded_columns = joblib.load(models_dir / "encoded_columns.joblib")
+    explainer = shap.TreeExplainer(model)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    load_artifacts()
+    yield
+
+
+app = FastAPI(title="Credit Risk Scoring API", version="1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    """Same 422 as FastAPI's default but without echoing the input: values
+    like Infinity cannot be written as JSON and would turn into a 500."""
+    errors = [{k: v for k, v in e.items() if k != "input"} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
 
 
 def _encode_client(client_df: pd.DataFrame) -> pd.DataFrame:
-    """Aplica el mismo one-hot encoding usado en entrenamiento y alinea
-    las columnas (mismo orden, columnas faltantes = 0)."""
+    """Applies the same one-hot encoding used in training and aligns the
+    columns (same order, missing columns = 0)."""
     encoded = pd.get_dummies(client_df)
     encoded = encoded.reindex(columns=encoded_columns, fill_value=0)
     return encoded
 
 
 def _build_client_frame(client: ClientRequest) -> pd.DataFrame:
-    """Construye el DataFrame de entrada al modelo. El debt_to_income
-    NUNCA se toma directo del request: siempre se calcula a partir del
-    ingreso, el monto y el plazo del prestamo solicitado (mas deuda
-    existente), para que sea imposible pedir un prestamo impagable y
-    que el modelo lo vea con un DTI bajo inventado."""
-    data = client.dict()
+    """Builds the model input DataFrame. debt_to_income is NEVER taken
+    directly from the request: it is always calculated from the income, the
+    amount and term of the requested loan (plus existing debt), so it is
+    impossible to request an unpayable loan and have the model see it with a
+    made-up low DTI."""
+    data = client.model_dump()
     other_monthly_debt = data.pop("other_monthly_debt")
     data["debt_to_income"] = calculate_debt_to_income(
         income_monthly=data["income_monthly"],
@@ -70,27 +89,27 @@ def health():
 def score_client(client: ClientRequest):
     client_df = _build_client_frame(client)
 
-    # Capa 1: reglas duras. Si alguna se viola, se rechaza sin correr
-    # el modelo (asi funciona el underwriting real).
+    # Layer 1: hard rules. If any is broken, reject without running the
+    # model (this is how real underwriting works).
     rejection_reasons = evaluate_hard_rules(client_df.iloc[0].to_dict(), config)
     if rejection_reasons:
         return ScoreResponse(
-            decision="RECHAZAR",
-            stage="reglas_duras",
+            decision="REJECT",
+            stage="hard_rules",
             rejection_reasons=rejection_reasons,
         )
 
-    # Capa 2: modelo de ML + explicacion, solo si paso las reglas duras.
+    # Layer 2: ML model + explanation, only if the hard rules passed.
     client_encoded = _encode_client(client_df)
     explanation = explain_single_client(explainer, model, client_encoded)
 
     prob = explanation["prediction"]
-    decision = "RECHAZAR" if prob >= DECISION_THRESHOLD else "APROBAR"
+    decision = "REJECT" if prob >= DECISION_THRESHOLD else "APPROVE"
     top_contributions = dict(list(explanation["contributions"].items())[:5])
 
     return ScoreResponse(
         decision=decision,
-        stage="modelo",
+        stage="model",
         probability_of_default=prob,
         base_value=explanation["base_value"],
         top_contributions=top_contributions,

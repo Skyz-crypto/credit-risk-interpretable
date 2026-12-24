@@ -1,5 +1,5 @@
 """
-Explicabilidad post-hoc para el modelo XGBoost usando SHAP.
+Post-hoc explainability for the XGBoost model using SHAP.
 """
 from pathlib import Path
 import matplotlib
@@ -24,7 +24,7 @@ def plot_global_summary(shap_values, X: pd.DataFrame, output_path: str):
 
 
 def plot_local_waterfall(shap_values, instance_index: int, output_path: str):
-    """Explica UNA decision individual: 'por que se rechazo a este cliente'."""
+    """Explains ONE individual decision: 'why was this client rejected'."""
     plt.figure()
     shap.plots.waterfall(shap_values[instance_index], show=False)
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
@@ -33,8 +33,8 @@ def plot_local_waterfall(shap_values, instance_index: int, output_path: str):
 
 
 def explain_single_client(explainer, model, client_row: pd.DataFrame) -> dict:
-    """Regresa la explicacion de un cliente en formato JSON-friendly,
-    usado por la API y el dashboard de Streamlit."""
+    """Returns the explanation of one client in a JSON-friendly format,
+    used by the API and the Streamlit dashboard."""
     shap_values = explainer(client_row)
     contributions = dict(zip(client_row.columns, shap_values.values[0].tolist()))
     contributions_sorted = dict(

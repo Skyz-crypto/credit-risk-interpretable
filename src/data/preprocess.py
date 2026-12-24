@@ -1,5 +1,5 @@
 """
-Limpieza de datos y split train/val/test estratificado.
+Data cleaning and stratified train/val/test split.
 """
 from typing import Tuple
 import pandas as pd
@@ -12,8 +12,8 @@ def clean_data(df: pd.DataFrame, config: dict) -> pd.DataFrame:
     numeric_cols = config["features"]["numeric_columns"]
     categorical_cols = config["features"]["categorical_columns"]
 
-    # Imputacion simple: mediana para numericas, moda para categoricas.
-    # En produccion esto debe documentarse y justificarse en el model card.
+    # Simple imputation: median for numeric, mode for categorical.
+    # In production this must be documented and justified in the model card.
     for col in numeric_cols:
         if col in df.columns and df[col].isna().any():
             df[col] = df[col].fillna(df[col].median())
@@ -24,7 +24,7 @@ def clean_data(df: pd.DataFrame, config: dict) -> pd.DataFrame:
 
     df = df.drop_duplicates()
 
-    # Clipping de outliers extremos (percentil 0.5 - 99.5) en numericas.
+    # Clipping of extreme outliers (percentile 0.5 - 99.5) in numeric columns.
     for col in numeric_cols:
         if col in df.columns:
             low, high = df[col].quantile([0.005, 0.995])

@@ -1,6 +1,6 @@
 """
-Modelo de alto desempeno: XGBoost. Se explica post-hoc con SHAP
-(ver src/interpretability/shap_explainer.py).
+High-performance model: XGBoost. It is explained post-hoc with SHAP
+(see src/interpretability/shap_explainer.py).
 """
 import joblib
 import pandas as pd

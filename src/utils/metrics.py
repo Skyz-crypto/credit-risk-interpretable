@@ -1,5 +1,5 @@
 """
-Metricas estandar de la industria de riesgo crediticio.
+Industry-standard credit risk metrics.
 """
 import numpy as np
 from scipy.stats import ks_2samp
@@ -14,23 +14,23 @@ from sklearn.metrics import (
 
 
 def ks_statistic(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    """Kolmogorov-Smirnov statistic: separacion maxima entre las
-    distribuciones acumuladas de buenos y malos pagadores."""
+    """Kolmogorov-Smirnov statistic: maximum separation between the cumulative
+    distributions of good and bad payers."""
     good = y_prob[y_true == 0]
     bad = y_prob[y_true == 1]
     return float(ks_2samp(good, bad).statistic)
 
 
 def gini_coefficient(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    """Gini = 2*AUC - 1, metrica estandar en scorecards."""
+    """Gini = 2*AUC - 1, standard metric in scorecards."""
     auc = roc_auc_score(y_true, y_prob)
     return float(2 * auc - 1)
 
 
 def population_stability_index(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
-    """PSI: mide si la distribucion del score se ha 'movido' respecto
-    al set de entrenamiento (drift). PSI < 0.1 estable, 0.1-0.25 revisar,
-    > 0.25 cambio significativo -> re-entrenar."""
+    """PSI: measures whether the score distribution has 'shifted' relative to
+    the training set (drift). PSI < 0.1 stable, 0.1-0.25 review,
+    > 0.25 significant change -> retrain."""
     breakpoints = np.quantile(expected, np.linspace(0, 1, bins + 1))
     breakpoints[0], breakpoints[-1] = -np.inf, np.inf
 

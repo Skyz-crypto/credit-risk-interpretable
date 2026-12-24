@@ -1,78 +1,78 @@
-# Sistema de Prediccion de Riesgo de Credito con Enfoque de Interpretabilidad
+# Credit Risk Prediction System with a Focus on Interpretability
 
-Proyecto de scoring crediticio que compara tres niveles de interpretabilidad
-(regresion logistica sobre WOE, Explainable Boosting Machine, y XGBoost
-explicado con SHAP), incluyendo auditoria de sesgo algoritmico, API de
-scoring y un dashboard interactivo de demo.
+Credit scoring project that compares three levels of interpretability
+(logistic regression on WOE, Explainable Boosting Machine, and XGBoost
+explained with SHAP), including an algorithmic bias audit, a scoring API and
+an interactive demo dashboard.
 
-## Estructura del repo
+## Repo structure
 
 ```
 credit-risk-interpretable/
 ├── config/
-│   └── config.yaml              # Configuracion central (rutas, hiperparametros, columnas)
+│   └── config.yaml              # Central configuration (paths, hyperparameters, columns)
 ├── data/
-│   ├── raw/                     # Dataset crudo (se autogenera sintetico si no existe)
-│   ├── processed/                # Dataset limpio
-│   └── external/                 # Fuentes externas (buro de credito, etc.)
+│   ├── raw/                     # Raw dataset (auto-generated synthetic if missing)
+│   ├── processed/                # Clean dataset
+│   └── external/                 # External sources (credit bureau, etc.)
 ├── src/
-│   ├── data/                     # Carga y limpieza de datos
-│   ├── features/                 # Binning WOE/IV
-│   ├── models/                   # Entrenamiento (Logistica, EBM, XGBoost) y evaluacion
-│   ├── interpretability/         # SHAP y explicabilidad nativa de EBM
-│   ├── fairness/                 # Auditoria de sesgo (disparate impact)
-│   └── utils/                    # Metricas: AUC, KS, Gini, PSI
-├── api/                          # API de scoring (FastAPI)
-├── app/                          # Demo interactiva (Streamlit)
-├── models/                       # Modelos entrenados (.joblib)
+│   ├── data/                     # Data loading and cleaning
+│   ├── features/                 # WOE/IV binning
+│   ├── models/                   # Training (Logistic, EBM, XGBoost) and evaluation
+│   ├── interpretability/         # SHAP and native EBM explainability
+│   ├── fairness/                 # Bias audit (disparate impact)
+│   └── utils/                    # Metrics: AUC, KS, Gini, PSI
+├── api/                          # Scoring API (FastAPI)
+├── app/                          # Interactive demo (Streamlit)
+├── models/                       # Trained models (.joblib)
 ├── reports/
-│   ├── figures/                  # Graficas SHAP generadas
-│   └── model_card.md             # Documento de model risk / model card
-├── tests/                        # Tests unitarios (pytest)
-├── pipeline.py                   # Orquestador end-to-end
+│   ├── figures/                  # Generated SHAP plots
+│   └── model_card.md             # Model risk document / model card
+├── tests/                        # Unit tests (pytest)
+├── pipeline.py                   # End-to-end orchestrator
 ├── requirements.txt
 └── Makefile
 ```
 
-## Como correrlo
+## How to run it
 
 ```bash
-# 1. Instalar dependencias (idealmente en un virtualenv)
+# 1. Install dependencies (ideally in a virtualenv)
 make install
 
-# 2. Correr el pipeline completo: datos -> features -> modelos -> SHAP -> fairness
+# 2. Run the full pipeline: data -> features -> models -> SHAP -> fairness
 make pipeline
 
-# 3. Levantar la API de scoring
+# 3. Start the scoring API
 make api          # http://localhost:8000/docs
 
-# 4. Levantar la demo interactiva para la presentacion
-make app          # se abre en el navegador
+# 4. Start the interactive demo for the presentation
+make app          # opens in the browser
 
-# 5. Correr tests
+# 5. Run tests
 make test
 ```
 
-Si no se coloca un dataset real en `data/raw/credit_data.csv`, el pipeline
-genera automaticamente un dataset sintetico con la misma estructura de
-columnas, para que se pueda correr y validar todo el flujo de inmediato.
+If no real dataset is placed in `data/raw/credit_data.csv`, the pipeline
+automatically generates a synthetic dataset with the same column structure,
+so the whole flow can be run and validated right away.
 
-## Que compara el pipeline
+## What the pipeline compares
 
-| Modelo                    | Enfoque de interpretabilidad             | Cuando usarlo                               |
-| ------------------------- | ---------------------------------------- | ------------------------------------------- |
-| Regresion Logistica + WOE | Nativa (scorecard tipo FICO)             | Estandar regulatorio, maxima explicabilidad |
-| EBM (InterpretML)         | Nativa (funciones aditivas por variable) | Balance desempeno/interpretabilidad         |
-| XGBoost + SHAP            | Post-hoc                                 | Maximo desempeno, explicacion caso por caso |
+| Model                     | Interpretability approach               | When to use it                              |
+| ------------------------- | --------------------------------------- | ------------------------------------------- |
+| Logistic Regression + WOE | Native (FICO-style scorecard)           | Regulatory standard, maximum explainability |
+| EBM (InterpretML)         | Native (additive functions per variable)| Performance/interpretability balance        |
+| XGBoost + SHAP            | Post-hoc                                | Maximum performance, case-by-case explanation |
 
-El pipeline genera `reports/model_comparison.csv` con AUC, Gini y KS de
-los tres modelos.
+The pipeline generates `reports/model_comparison.csv` with AUC, Gini and KS
+for the three models.
 
-## Notas de diseno
+## Design notes
 
-- Las variables protegidas (genero, grupo de edad) **nunca** se usan como
-  input del modelo — solo se usan despues, para auditar sesgo.
-- El binning WOE/IV corre el proceso estandar de la industria bancaria
-  para variables de scorecard.
-- `PSI` (Population Stability Index) esta implementado en `src/utils/metrics.py`
-  para monitoreo de drift post-despliegue.
+- Protected variables (gender, age group) are **never** used as model input —
+  they are only used afterwards, to audit bias.
+- WOE/IV binning follows the standard banking industry process for scorecard
+  variables.
+- `PSI` (Population Stability Index) is implemented in `src/utils/metrics.py`
+  for post-deployment drift monitoring.

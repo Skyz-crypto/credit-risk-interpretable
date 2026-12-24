@@ -1,66 +1,66 @@
-# Model Card — Sistema de Prediccion de Riesgo de Credito
+# Model Card — Credit Risk Prediction System
 
-> Plantilla basada en el estandar de la industria (Model Risk Management,
+> Template based on the industry standard (Model Risk Management,
 > SR 11-7 / Basel).
 
-## 1. Informacion general
+## 1. General information
 
-- **Nombre del modelo:**
+- **Model name:**
 - **Version:**
-- **Fecha:**
-- **Autor(es):**
-- **Proposito de negocio:** (p.ej. estimar probabilidad de default a 12 meses
-  para decisiones de originacion de credito al consumo)
+- **Date:**
+- **Author(s):**
+- **Business purpose:** (e.g. estimate the 12-month probability of default
+  for consumer credit origination decisions)
 
-## 2. Datos
+## 2. Data
 
-- **Fuente del dataset:**
-- **Periodo cubierto:**
-- **Numero de observaciones (train/val/test):**
-- **Tasa de default observada:**
-- **Variables excluidas por riesgo regulatorio/fairness:**
+- **Dataset source:**
+- **Period covered:**
+- **Number of observations (train/val/test):**
+- **Observed default rate:**
+- **Variables excluded due to regulatory/fairness risk:**
 
-## 3. Variables del modelo
+## 3. Model variables
 
-| Variable | Tipo | IV (Information Value) | Justificacion de negocio |
-| -------- | ---- | ---------------------- | ------------------------ |
-|          |      |                        |                          |
+| Variable | Type | IV (Information Value) | Business justification |
+| -------- | ---- | ---------------------- | ---------------------- |
+|          |      |                        |                        |
 
-## 4. Modelos evaluados
+## 4. Models evaluated
 
-| Modelo                    | AUC | Gini | KS | Interpretabilidad |
-| ------------------------- | --- | ---- | -- | ----------------- |
-| Regresion Logistica (WOE) |     |      |    | Alta              |
-| EBM                       |     |      |    | Alta              |
-| XGBoost + SHAP            |     |      |    | Media             |
+| Model                     | AUC | Gini | KS | Interpretability |
+| ------------------------- | --- | ---- | -- | ---------------- |
+| Logistic Regression (WOE) |     |      |    | High             |
+| EBM                       |     |      |    | High             |
+| XGBoost + SHAP            |     |      |    | Medium           |
 
-**Modelo seleccionado y justificacion:**
+**Selected model and justification:**
 
-## 5. Interpretabilidad
+## 5. Interpretability
 
-- Metodo usado:
-- Variables mas influyentes (a nivel global):
-- Ejemplo de explicacion individual:
+- Method used:
+- Most influential variables (global level):
+- Example of an individual explanation:
 
-## 6. Analisis de sesgo (fair lending)
+## 6. Bias analysis (fair lending)
 
-- Grupos protegidos evaluados:
-- Disparate impact ratio por grupo:
-- Hallazgos y mitigaciones aplicadas:
+- Protected groups evaluated:
+- Disparate impact ratio per group:
+- Findings and mitigations applied:
 
-## 7. Capas del modelo
+## 7. Model layers
 
-- La solicitud se niega automaticamente antes de entrenar al modelo cuando la edad es menor a 18 años
-- Igualmente cuando el debt-to-income es > 0.5
+- The application is automatically denied before running the model when age is under 18
+- Likewise when the debt-to-income is > 0.5
 
-## 8. Plan de monitoreo en produccion
+## 8. Production monitoring plan
 
-- Metrica de drift: PSI (Population Stability Index)
-- Frecuencia de revalidacion:
-- Umbral de re-entrenamiento:
+- Drift metric: PSI (Population Stability Index)
+- Revalidation frequency:
+- Retraining threshold:
 
-## 9. Aprobaciones
+## 9. Approvals
 
-- Riesgo:
-- Cumplimiento:
-- Negocio:
+- Risk:
+- Compliance:
+- Business:

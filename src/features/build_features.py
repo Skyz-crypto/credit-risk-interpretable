@@ -1,13 +1,13 @@
 """
-Feature engineering con binning supervisado y WOE (Weight of Evidence),
-el estandar de la industria para scorecards de credito.
+Feature engineering with supervised binning and WOE (Weight of Evidence),
+the industry standard for credit scorecards.
 """
 import pandas as pd
 from optbinning import BinningProcess
 
 
 def fit_woe_binning(X_train: pd.DataFrame, y_train: pd.Series, config: dict) -> BinningProcess:
-    """Ajusta un binning supervisado (IV/WOE) por variable sobre el set de entrenamiento."""
+    """Fits a supervised binning (IV/WOE) per variable on the training set."""
     variable_names = list(X_train.columns)
     categorical_cols = [c for c in config["features"]["categorical_columns"] if c in variable_names]
 
@@ -22,24 +22,24 @@ def fit_woe_binning(X_train: pd.DataFrame, y_train: pd.Series, config: dict) -> 
 
 
 def transform_to_woe(binning_process: BinningProcess, X: pd.DataFrame) -> pd.DataFrame:
-    """Transforma las variables originales a su valor WOE."""
+    """Transforms the original variables into their WOE value."""
     X_woe = binning_process.transform(X, metric="woe")
     return pd.DataFrame(X_woe, columns=X.columns, index=X.index)
 
 
 def get_information_value_table(binning_process: BinningProcess) -> pd.DataFrame:
-    """Regresa una tabla con el IV (Information Value) de cada variable,
-    util para reportar poder predictivo individual al jurado."""
+    """Returns a table with the IV (Information Value) of each variable,
+    useful to report individual predictive power to the judges."""
     summary = binning_process.summary()
     return summary.sort_values("iv", ascending=False)
 
 
 IV_INTERPRETATION = {
-    (0.0, 0.02): "No predictiva",
-    (0.02, 0.1): "Debil",
-    (0.1, 0.3): "Media",
-    (0.3, 0.5): "Fuerte",
-    (0.5, float("inf")): "Sospechosa (revisar posible fuga de datos)",
+    (0.0, 0.02): "Not predictive",
+    (0.02, 0.1): "Weak",
+    (0.1, 0.3): "Medium",
+    (0.3, 0.5): "Strong",
+    (0.5, float("inf")): "Suspicious (check for possible data leakage)",
 }
 
 

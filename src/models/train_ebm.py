@@ -1,7 +1,7 @@
 """
-Modelo 'glass-box': Explainable Boosting Machine (InterpretML).
-Suele igualar el desempeno de gradient boosting clasico manteniendo
-interpretabilidad nativa por variable (funciones aditivas visualizables).
+'Glass-box' model: Explainable Boosting Machine (InterpretML).
+It usually matches the performance of classic gradient boosting while keeping
+native per-variable interpretability (additive functions you can plot).
 """
 import joblib
 import pandas as pd

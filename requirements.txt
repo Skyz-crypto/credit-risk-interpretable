@@ -1,17 +1,20 @@
-pandas>=2.0
-numpy>=1.24
-scipy>=1.11
-scikit-learn>=1.3
-xgboost>=2.0
-shap>=0.44
-interpret>=0.4.4
-optbinning>=0.19
-matplotlib>=3.7
-seaborn>=0.12
-fastapi>=0.104
-uvicorn>=0.24
-pydantic>=2.4
-streamlit>=1.28
-pyyaml>=6.0
-pytest>=7.4
-joblib>=1.3
+# Exact versions: the saved models (.joblib) may not load under different
+# ones. After changing any version, run `python pipeline.py` again.
+pandas==2.2.2
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.0
+xgboost==3.2.0
+shap==0.51.0
+interpret==0.7.8
+optbinning==0.21.0
+matplotlib==3.8.4
+seaborn==0.13.2
+fastapi==0.141.1
+uvicorn==0.52.4
+pydantic==2.13.4
+streamlit==1.62.0
+pyyaml==6.0.3
+joblib==1.5.3
+pytest==9.1.1
+httpx==0.28.1

@@ -24,8 +24,8 @@ features:
     - employment_type
     - loan_purpose
     - home_ownership
-  # Variables protegidas: usadas SOLO para el analisis de fairness,
-  # NUNCA como feature de entrada del modelo.
+  # Protected variables: used ONLY for the fairness analysis,
+  # NEVER as a model input feature.
   protected_attributes:
     - gender
     - age_group
@@ -34,18 +34,19 @@ woe_binning:
   min_bin_size: 0.05
   max_n_bins: 6
 
-# Reglas duras (policy cutoffs), evaluadas ANTES del modelo de ML.
-# Si una solicitud viola alguna, se rechaza de inmediato sin correr el
-# modelo: asi funciona el underwriting real, y evita que el modelo
-# decida sobre casos que ya violan una politica de credito basica.
+# Hard rules (policy cutoffs), evaluated BEFORE the ML model.
+# If an application breaks any of them, it is rejected immediately without
+# running the model: this is how real underwriting works, and it keeps the
+# model from deciding on cases that already break a basic credit policy.
 hard_rules:
   max_dti: 0.5
   min_age: 18
 
 models:
   logistic_regression:
-    # l1_ratio=0.0 equivale a la antigua penalty="l2" (regularizacion
-    # ridge). sklearn >= 1.8 deprecò `penalty` en favor de l1_ratio + C.
+    # l1_ratio=0.0 is equivalent to the old penalty="l2" (ridge
+    # regularization). sklearn >= 1.8 deprecated `penalty` in favor of
+    # l1_ratio + C.
     l1_ratio: 0.0
     C: 1.0
     max_iter: 1000

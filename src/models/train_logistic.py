@@ -1,6 +1,6 @@
 """
-Modelo baseline: Regresion Logistica sobre variables transformadas a WOE.
-Estandar de la industria (scorecard tradicional tipo FICO).
+Baseline model: Logistic Regression on WOE-transformed variables.
+Industry standard (traditional FICO-style scorecard).
 """
 import joblib
 import pandas as pd
@@ -24,18 +24,18 @@ def train_logistic_regression(
 def coefficients_to_scorecard(
     model: LogisticRegression, feature_names: list, base_score: int = 600, pdo: int = 20
 ) -> pd.DataFrame:
-    """Convierte los coeficientes de la regresion logistica a puntos de
-    scorecard estilo FICO (Points to Double the Odds), facil de explicar
-    a un jurado no tecnico."""
+    """Converts the logistic regression coefficients into FICO-style
+    scorecard points (Points to Double the Odds), easy to explain to a
+    non-technical audience."""
     factor = pdo / 0.693147  # ln(2)
     offset = base_score - factor * model.intercept_[0]
 
     rows = []
     for name, coef in zip(feature_names, model.coef_[0]):
         rows.append(
-            {"variable": name, "coeficiente": coef, "puntos_por_unidad_woe": -coef * factor}
+            {"variable": name, "coefficient": coef, "points_per_woe_unit": -coef * factor}
         )
-    df = pd.DataFrame(rows).sort_values("puntos_por_unidad_woe", ascending=False)
+    df = pd.DataFrame(rows).sort_values("points_per_woe_unit", ascending=False)
     df.attrs["offset"] = offset
     df.attrs["factor"] = factor
     return df
