@@ -17,6 +17,16 @@ def train_logistic_regression(
         random_state=config["project"]["seed"],
     )
     model.fit(X_train_woe, y_train)
+
+    # A higher WOE means lower risk, so coefficients must be negative. A
+    # positive one would turn that variable's risk direction upside down.
+    directions = config.get("monotone_constraints", {})
+    wrong = [
+        col for col, coef in zip(X_train_woe.columns, model.coef_[0])
+        if col in directions and coef > 0
+    ]
+    if wrong:
+        raise ValueError(f"Logistic regression reverses the risk direction of: {wrong}")
     return model
 
 

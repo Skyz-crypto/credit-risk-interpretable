@@ -36,7 +36,10 @@
 | EBM                       |     |      |    | High             |
 | XGBoost + SHAP            |     |      |    | Medium           |
 
-**Selected model and justification:**
+**Selected model and justification:** logistic regression on WOE (Give Me Some
+Credit data). Its test AUC is within 0.008 of the best model (0.858 vs. 0.865
+for EBM), each decision is explained exactly, and risk moves only in the
+expected direction.
 
 ## 5. Interpretability
 
@@ -53,7 +56,9 @@
 ## 7. Model layers
 
 - The application is automatically denied before running the model when age is under 18
-- Likewise when the debt-to-income is > 0.5
+- Likewise when the debt-to-income, including the requested loan, is > 0.5
+- The model then rejects when the probability of default is 14% or more
+  (breakeven for an assumed 10% margin and 60% loss given default)
 
 ## 8. Production monitoring plan
 

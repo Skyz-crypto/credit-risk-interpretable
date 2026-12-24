@@ -4,7 +4,7 @@ import pytest
 
 from src.features.build_features import get_information_value_table
 from src.interpretability.ebm_explainer import get_global_importance, get_shape_functions
-from src.interpretability.shap_explainer import compute_shap_values, explain_single_client
+from src.interpretability.shap_explainer import compute_shap_values
 from src.models.evaluate import build_comparison_table, evaluate_model
 from src.models.train_logistic import coefficients_to_scorecard
 
@@ -54,10 +54,11 @@ def test_protected_attributes_are_not_model_inputs(trained, config):
 
 def test_shap_contributions_add_up_to_the_prediction(trained):
     model, X_test = trained.models["xgboost"]
-    explainer, _ = compute_shap_values(model, X_test.head(1))
-    result = explain_single_client(explainer, model, X_test.head(1))
-    log_odds = result["base_value"] + sum(result["contributions"].values())
-    assert 1 / (1 + np.exp(-log_odds)) == pytest.approx(result["prediction"], abs=1e-3)
+    _, shap_values = compute_shap_values(model, X_test.head(5))
+    log_odds = shap_values.base_values + shap_values.values.sum(axis=1)
+    np.testing.assert_allclose(
+        1 / (1 + np.exp(-log_odds)), model.predict_proba(X_test.head(5))[:, 1], atol=1e-3
+    )
 
 
 def test_comparison_table_is_sorted_by_auc(trained):

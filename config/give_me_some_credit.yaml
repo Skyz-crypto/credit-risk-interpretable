@@ -1,0 +1,81 @@
+# Real data: Kaggle "Give Me Some Credit" (150,000 borrowers).
+# Run: python pipeline.py --config config/give_me_some_credit.yaml
+# The API and the app use this configuration and the models trained with it.
+project:
+  name: "credit-risk-interpretable"
+  seed: 42
+
+data:
+  source: "give_me_some_credit"
+  raw_path: "data/raw/cs-training.csv"
+  processed_path: "data/processed/give_me_some_credit_clean.parquet"
+  target_column: "default_flag"
+  test_size: 0.2
+  val_size: 0.1
+
+features:
+  numeric_columns:
+    - credit_utilization
+    - num_late_30_59
+    - num_late_60_89
+    - num_late_90
+    - debt_to_income
+    - income_monthly
+    - num_open_credit_lines
+    - num_real_estate_loans
+    - num_dependents
+  categorical_columns: []
+  # Used ONLY for the fairness analysis, NEVER as a model input feature.
+  # Age itself is also left out of the inputs. The dataset has no gender.
+  protected_attributes:
+    - age_group
+
+woe_binning:
+  min_bin_size: 0.05
+  max_n_bins: 6
+
+# Hard rules, evaluated by the API and the app BEFORE the model. The DTI
+# includes the payment of the requested loan.
+hard_rules:
+  max_dti: 0.5
+  min_age: 18
+
+# Probability of default from which an application is rejected. About the
+# breakeven for a 10% margin and a 60% loss given default:
+# 0.10 / (0.10 + 0.60).
+decision:
+  cutoff: 0.14
+
+# Direction of risk: 1 = more of it can never lower the probability of
+# default, -1 = more of it can never raise it. Applies to the logistic
+# regression bins and to XGBoost.
+monotone_constraints:
+  credit_utilization: 1
+  num_late_30_59: 1
+  num_late_60_89: 1
+  num_late_90: 1
+  debt_to_income: 1
+  income_monthly: -1
+
+models:
+  logistic_regression:
+    l1_ratio: 0.0
+    C: 1.0
+    max_iter: 1000
+  ebm:
+    interactions: 5
+    max_bins: 256
+  xgboost:
+    # Maximum number of trees: training stops earlier, when the validation
+    # loss has not improved for early_stopping_rounds trees.
+    n_estimators: 2000
+    early_stopping_rounds: 50
+    max_depth: 3
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+paths:
+  model_output_dir: "models/give_me_some_credit/"
+  reports_dir: "reports/give_me_some_credit/"
+  figures_dir: "reports/give_me_some_credit/figures/"

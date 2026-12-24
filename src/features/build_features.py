@@ -11,11 +11,20 @@ def fit_woe_binning(X_train: pd.DataFrame, y_train: pd.Series, config: dict) -> 
     variable_names = list(X_train.columns)
     categorical_cols = [c for c in config["features"]["categorical_columns"] if c in variable_names]
 
+    # Risk direction: the event rate of those bins can only go one way.
+    directions = config.get("monotone_constraints", {})
+    fit_params = {
+        col: {"monotonic_trend": "ascending" if direction == 1 else "descending"}
+        for col, direction in directions.items()
+        if col in variable_names
+    }
+
     binning_process = BinningProcess(
         variable_names=variable_names,
         categorical_variables=categorical_cols,
         min_bin_size=config["woe_binning"]["min_bin_size"],
         max_n_bins=config["woe_binning"]["max_n_bins"],
+        binning_fit_params=fit_params,
     )
     binning_process.fit(X_train, y_train)
     return binning_process

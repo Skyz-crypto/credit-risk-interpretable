@@ -5,13 +5,14 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import src.data.load_data
+from src.scoring import Scorer
 
 APP_PATH = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
 @pytest.fixture
 def app(serving_config, monkeypatch):
-    monkeypatch.setattr(src.data.load_data, "load_config", lambda: serving_config)
+    monkeypatch.setattr(src.data.load_data, "load_config", lambda *args: serving_config)
     st.cache_resource.clear()
     return AppTest.from_file(APP_PATH, default_timeout=60).run()
 
@@ -20,10 +21,22 @@ def _input(app, label):
     return next(widget for widget in app.number_input if widget.label == label)
 
 
-def test_app_scores_an_application(app):
+def test_app_shows_the_same_score_as_the_scorer(app, serving_config):
     app.button[0].click().run()
     assert not app.exception
-    assert "Suggested decision" in [metric.label for metric in app.metric]
+    metrics = {metric.label: metric.value for metric in app.metric}
+    # The default values of the form.
+    expected = Scorer(serving_config).score(
+        {
+            "age": 35, "income_monthly": 5000, "other_monthly_debt": 1000,
+            "credit_utilization": 0.3, "num_late_30_59": 0, "num_late_60_89": 0,
+            "num_late_90": 0, "num_open_credit_lines": 5, "num_real_estate_loans": 1,
+            "num_dependents": 0, "loan_amount": 10000, "loan_term_months": 36,
+        }
+    )
+    assert metrics["Probability of default"] == f"{expected['probability_of_default']:.1%}"
+    assert metrics["Rejected from"] == "14%"
+    assert metrics["Suggested decision"] == expected["decision"]
 
 
 def test_zero_income_cannot_be_evaluated(app):

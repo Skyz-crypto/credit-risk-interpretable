@@ -24,8 +24,8 @@ class Preprocessor:
         # Simple imputation: median for numeric, mode for categorical.
         # In production this must be documented and justified in the model card.
         medians = X_train[self.numeric_columns].median()
-        modes = X_train[self.categorical_columns].mode().iloc[0]
-        self.fill_values_ = {**medians.to_dict(), **modes.to_dict()}
+        modes = {col: X_train[col].mode().iloc[0] for col in self.categorical_columns}
+        self.fill_values_ = {**medians.to_dict(), **modes}
 
         # Limits for extreme outliers (percentile 0.5 - 99.5).
         numeric = X_train[self.numeric_columns].fillna(self.fill_values_)

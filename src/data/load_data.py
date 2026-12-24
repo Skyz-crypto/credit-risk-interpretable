@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from src.data.give_me_some_credit import load_give_me_some_credit
 from src.utils.financial import calculate_debt_to_income
 
 
@@ -106,8 +107,15 @@ def _generate_synthetic_data(n_samples: int = 5000, seed: int = 42) -> pd.DataFr
 
 def load_raw_data(config: dict) -> pd.DataFrame:
     """Loads the raw dataset. If the configured file does not exist,
-    generates synthetic data and saves it to the expected path."""
+    generates synthetic data and saves it to the expected path. Real datasets
+    (data.source) are never replaced by synthetic data: a missing file is an
+    error."""
     raw_path = Path(config["data"]["raw_path"])
+    source = config["data"].get("source", "synthetic")
+    if source == "give_me_some_credit":
+        return load_give_me_some_credit(raw_path)
+    if source != "synthetic":
+        raise ValueError(f"Unknown data.source: {source}")
     if raw_path.exists():
         df = pd.read_csv(raw_path)
     else:

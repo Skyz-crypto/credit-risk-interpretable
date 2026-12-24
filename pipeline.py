@@ -2,8 +2,10 @@
 Orchestrator of the full pipeline:
 data -> features -> models -> evaluation -> interpretability -> fairness.
 
-Run: python pipeline.py
+Synthetic demo data: python pipeline.py
+Real data:           python pipeline.py --config config/give_me_some_credit.yaml
 """
+import argparse
 from pathlib import Path
 import joblib
 import pandas as pd
@@ -18,7 +20,7 @@ from src.features.build_features import (
 from src.models.train_logistic import coefficients_to_scorecard, train_logistic_regression
 from src.models.train_ebm import train_ebm
 from src.models.train_xgboost import train_xgboost
-from src.models.evaluate import evaluate_model, build_comparison_table
+from src.models.evaluate import evaluate_model, build_comparison_table, build_cutoff_table
 from src.interpretability.ebm_explainer import get_global_importance, get_shape_functions
 from src.interpretability.shap_explainer import (
     compute_shap_values,
@@ -28,8 +30,11 @@ from src.interpretability.shap_explainer import (
 from src.fairness.bias_check import audit_protected_attributes
 
 
-def main():
-    config = load_config()
+CUTOFFS = [0.03, 0.05, 0.08, 0.10, 0.14, 0.20, 0.30, 0.50]
+
+
+def main(config_path: str = "config/config.yaml"):
+    config = load_config(config_path)
     models_dir = Path(config["paths"]["model_output_dir"])
     figures_dir = Path(config["paths"]["figures_dir"])
     reports_dir = Path(config["paths"]["reports_dir"])
@@ -43,6 +48,8 @@ def main():
     data = prepare_data(df, config)
     X_train, X_val, X_test = data.X_train, data.X_val, data.X_test
     y_train, y_test = data.y_train, data.y_test
+    print(f"Rows: train {len(X_train)}, val {len(X_val)}, test {len(X_test)}")
+    print(f"Default rate: {y_train.mean():.2%}")
     processed_path = Path(config["data"]["processed_path"])
     processed_path.parent.mkdir(parents=True, exist_ok=True)
     data.to_frame().to_parquet(processed_path)
@@ -65,18 +72,30 @@ def main():
     X_test_enc = pd.get_dummies(X_test).reindex(columns=X_train_enc.columns, fill_value=0)
 
     ebm = train_ebm(X_train_enc, y_train, config)
-    xgb = train_xgboost(X_train_enc, y_train, config)
+    xgb = train_xgboost(X_train_enc, y_train, X_val_enc, data.y_val, config)
+    print(f"XGBoost stopped at {xgb.best_iteration + 1} trees")
 
     print("5/7 - Evaluating and comparing...")
+    cutoff = config["decision"]["cutoff"]
     results = [
-        evaluate_model(logreg, X_val_woe, X_test_woe, y_test, "Logistic Regression (WOE)"),
-        evaluate_model(ebm, X_val_enc, X_test_enc, y_test, "EBM"),
-        evaluate_model(xgb, X_val_enc, X_test_enc, y_test, "XGBoost"),
+        evaluate_model(logreg, X_val_woe, X_test_woe, y_test, "Logistic Regression (WOE)", cutoff),
+        evaluate_model(ebm, X_val_enc, X_test_enc, y_test, "EBM", cutoff),
+        evaluate_model(xgb, X_val_enc, X_test_enc, y_test, "XGBoost", cutoff),
     ]
     comparison = build_comparison_table(results)
     print("\n=== Comparison table (for the presentation) ===")
     print(comparison.to_string(index=False))
     comparison.to_csv(reports_dir / "model_comparison.csv", index=False)
+
+    probabilities = {
+        "Logistic Regression (WOE)": logreg.predict_proba(X_test_woe)[:, 1],
+        "EBM": ebm.predict_proba(X_test_enc)[:, 1],
+        "XGBoost": xgb.predict_proba(X_test_enc)[:, 1],
+    }
+    cutoff_table = build_cutoff_table(probabilities, y_test, CUTOFFS)
+    print("\n=== Cutoff table ===")
+    print(cutoff_table.to_string(index=False))
+    cutoff_table.to_csv(reports_dir / "cutoff_table.csv", index=False)
 
     print("\n6/7 - Generating explainability (scorecard, EBM and SHAP)...")
     scorecard = coefficients_to_scorecard(logreg, list(X_train_woe.columns))
@@ -90,8 +109,13 @@ def main():
     )
 
     print("7/7 - Bias audit (fair lending)...")
-    y_pred_xgb = xgb.predict(X_test_enc)
-    di = audit_protected_attributes(y_pred_xgb, data.protected_test)
+    audits = []
+    for name, prob in probabilities.items():
+        audit = audit_protected_attributes((prob >= cutoff).astype(int), data.protected_test)
+        audit.insert(0, "model", name)
+        audits.append(audit)
+    di = pd.concat(audits, ignore_index=True)
+    print(f"Cutoff: {cutoff}")
     print(di.to_string(index=False))
     di.to_csv(reports_dir / "fairness_disparate_impact.csv", index=False)
 
@@ -109,4 +133,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Train and compare the three models.")
+    parser.add_argument("--config", default="config/config.yaml", help="configuration file")
+    main(parser.parse_args().config)

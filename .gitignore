@@ -4,9 +4,9 @@ __pycache__/
 venv/
 data/raw/*.csv
 data/processed/*.parquet
-models/*.joblib
-reports/figures/*.png
-reports/*.csv
+models/**/*.joblib
+reports/**/*.png
+reports/**/*.csv
 .DS_Store
 .ipynb_checkpoints/
 mlruns/

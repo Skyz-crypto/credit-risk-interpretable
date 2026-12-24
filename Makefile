@@ -1,4 +1,4 @@
-.PHONY: install pipeline api app test
+.PHONY: install pipeline train api app test
 
 install:
 	pip install -r requirements.txt
@@ -6,6 +6,10 @@ install:
 pipeline:
 	python pipeline.py
 
+train:
+	python pipeline.py --config config/give_me_some_credit.yaml
+
+# api and app need the models from `make train`
 api:
 	uvicorn api.main:app --reload --port 8000
 

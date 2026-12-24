@@ -1,3 +1,5 @@
+# Synthetic demo data, to try the pipeline without downloading anything.
+# The API and the app use config/give_me_some_credit.yaml.
 project:
   name: "credit-risk-interpretable"
   seed: 42
@@ -42,6 +44,20 @@ hard_rules:
   max_dti: 0.5
   min_age: 18
 
+# Probability of default from which an application is rejected.
+decision:
+  cutoff: 0.5
+
+# Direction of risk: 1 = more of it can never lower the probability of
+# default, -1 = more of it can never raise it. Applies to the logistic
+# regression bins and to XGBoost.
+monotone_constraints:
+  debt_to_income: 1
+  credit_utilization: 1
+  num_delinquencies_2y: 1
+  months_employed: -1
+  income_monthly: -1
+
 models:
   logistic_regression:
     # l1_ratio=0.0 is equivalent to the old penalty="l2" (ridge
@@ -54,8 +70,11 @@ models:
     interactions: 5
     max_bins: 256
   xgboost:
-    n_estimators: 300
-    max_depth: 4
+    # Maximum number of trees: training stops earlier, when the validation
+    # loss has not improved for early_stopping_rounds trees.
+    n_estimators: 2000
+    early_stopping_rounds: 50
+    max_depth: 3
     learning_rate: 0.05
     subsample: 0.8
     colsample_bytree: 0.8
