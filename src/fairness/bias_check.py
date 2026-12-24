@@ -17,13 +17,22 @@ def approval_rate_by_group(y_pred: pd.Series, protected_attr: pd.Series) -> pd.D
     )
 
 
-def disparate_impact_ratio(approval_rates: pd.DataFrame, reference_group: str) -> pd.DataFrame:
-    """Four-fifths rule (EEOC): a ratio < 0.8 relative to the reference group
-    suggests possible adverse impact and must be investigated."""
-    ref_rate = approval_rates.loc[
-        approval_rates["group"] == reference_group, "approval_rate"
-    ].iloc[0]
+def disparate_impact_ratio(approval_rates: pd.DataFrame) -> pd.DataFrame:
+    """Four-fifths rule (EEOC): a ratio < 0.8 relative to the group with the
+    highest approval rate suggests possible adverse impact and must be
+    investigated."""
+    ref_rate = approval_rates["approval_rate"].max()
     approval_rates = approval_rates.copy()
     approval_rates["disparate_impact_ratio"] = approval_rates["approval_rate"] / ref_rate
     approval_rates["alert"] = approval_rates["disparate_impact_ratio"] < 0.8
     return approval_rates
+
+
+def audit_protected_attributes(y_pred, protected: pd.DataFrame) -> pd.DataFrame:
+    """Disparate impact for every protected attribute (one column each)."""
+    tables = []
+    for attribute in protected.columns:
+        table = disparate_impact_ratio(approval_rate_by_group(y_pred, protected[attribute]))
+        table.insert(0, "attribute", attribute)
+        tables.append(table)
+    return pd.concat(tables, ignore_index=True)

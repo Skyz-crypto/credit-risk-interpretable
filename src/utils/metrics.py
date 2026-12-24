@@ -29,7 +29,7 @@ def gini_coefficient(y_true: np.ndarray, y_prob: np.ndarray) -> float:
 
 def population_stability_index(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
     """PSI: measures whether the score distribution has 'shifted' relative to
-    the training set (drift). PSI < 0.1 stable, 0.1-0.25 review,
+    a reference set (drift). PSI < 0.1 stable, 0.1-0.25 review,
     > 0.25 significant change -> retrain."""
     breakpoints = np.quantile(expected, np.linspace(0, 1, bins + 1))
     breakpoints[0], breakpoints[-1] = -np.inf, np.inf

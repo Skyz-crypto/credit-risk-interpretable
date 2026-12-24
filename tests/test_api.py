@@ -76,3 +76,14 @@ def test_infinite_income_returns_422(client):
 def test_accepted_categories_match_the_training_data(raw_data, column):
     accepted = get_args(ClientRequest.model_fields[column].annotation)
     assert set(accepted) == set(raw_data[column])
+
+
+def test_outliers_are_clipped_like_in_training(client, trained):
+    """A value beyond the training limits scores the same as the limit."""
+    limit = trained.preprocessor.upper_["income_monthly"]
+    at_limit = client.post("/score", json={**VALID_CLIENT, "income_monthly": limit}).json()
+    encoded = api.main._encode_client(
+        api.main._build_client_frame(ClientRequest(**{**VALID_CLIENT, "income_monthly": limit * 100}))
+    )
+    assert at_limit["stage"] == "model"
+    assert encoded["income_monthly"].iloc[0] == limit

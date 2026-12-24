@@ -26,15 +26,17 @@ DECISION_THRESHOLD = 0.5
 model = None
 explainer = None
 encoded_columns = None
+preprocessor = None
 config = None
 
 
 def load_artifacts():
-    global model, explainer, encoded_columns, config
+    global model, explainer, encoded_columns, preprocessor, config
     config = load_config()
     models_dir = Path(config["paths"]["model_output_dir"])
     model = joblib.load(models_dir / "xgboost_model.joblib")
     encoded_columns = joblib.load(models_dir / "encoded_columns.joblib")
+    preprocessor = joblib.load(models_dir / "preprocessor.joblib")
     explainer = shap.TreeExplainer(model)
 
 
@@ -56,9 +58,9 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 
 def _encode_client(client_df: pd.DataFrame) -> pd.DataFrame:
-    """Applies the same one-hot encoding used in training and aligns the
-    columns (same order, missing columns = 0)."""
-    encoded = pd.get_dummies(client_df)
+    """Applies the same cleaning and one-hot encoding used in training and
+    aligns the columns (same order, missing columns = 0)."""
+    encoded = pd.get_dummies(preprocessor.transform(client_df))
     encoded = encoded.reindex(columns=encoded_columns, fill_value=0)
     return encoded
 

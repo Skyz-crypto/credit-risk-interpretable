@@ -18,6 +18,8 @@
 - **Period covered:**
 - **Number of observations (train/val/test):**
 - **Observed default rate:**
+- **Preprocessing:** median (numeric) and mode (categorical) imputation, and
+  clipping at percentiles 0.5 - 99.5, all learned from the training set only
 - **Variables excluded due to regulatory/fairness risk:**
 
 ## 3. Model variables

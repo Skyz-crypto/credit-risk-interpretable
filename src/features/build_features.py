@@ -30,8 +30,9 @@ def transform_to_woe(binning_process: BinningProcess, X: pd.DataFrame) -> pd.Dat
 def get_information_value_table(binning_process: BinningProcess) -> pd.DataFrame:
     """Returns a table with the IV (Information Value) of each variable,
     useful to report individual predictive power to the judges."""
-    summary = binning_process.summary()
-    return summary.sort_values("iv", ascending=False)
+    summary = binning_process.summary()[["name", "iv"]].copy()
+    summary["interpretation"] = summary["iv"].map(interpret_iv)
+    return summary.sort_values("iv", ascending=False).reset_index(drop=True)
 
 
 IV_INTERPRETATION = {

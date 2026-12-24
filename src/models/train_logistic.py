@@ -2,7 +2,6 @@
 Baseline model: Logistic Regression on WOE-transformed variables.
 Industry standard (traditional FICO-style scorecard).
 """
-import joblib
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
@@ -26,20 +25,20 @@ def coefficients_to_scorecard(
 ) -> pd.DataFrame:
     """Converts the logistic regression coefficients into FICO-style
     scorecard points (Points to Double the Odds), easy to explain to a
-    non-technical audience."""
+    non-technical audience.
+
+    Client score = base_points + sum(points_per_woe_unit * WOE)."""
     factor = pdo / 0.693147  # ln(2)
     offset = base_score - factor * model.intercept_[0]
 
     rows = []
     for name, coef in zip(feature_names, model.coef_[0]):
         rows.append(
-            {"variable": name, "coefficient": coef, "points_per_woe_unit": -coef * factor}
+            {
+                "variable": name,
+                "coefficient": coef,
+                "points_per_woe_unit": -coef * factor,
+                "base_points": offset,
+            }
         )
-    df = pd.DataFrame(rows).sort_values("points_per_woe_unit", ascending=False)
-    df.attrs["offset"] = offset
-    df.attrs["factor"] = factor
-    return df
-
-
-def save_model(model, path: str):
-    joblib.dump(model, path)
+    return pd.DataFrame(rows).sort_values("points_per_woe_unit", ascending=False)

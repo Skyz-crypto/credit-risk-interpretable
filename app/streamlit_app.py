@@ -29,12 +29,15 @@ st.caption("Interactive demo with real-time SHAP explainability")
 def load_artifacts(models_dir: str):
     model = joblib.load(Path(models_dir) / "xgboost_model.joblib")
     encoded_columns = joblib.load(Path(models_dir) / "encoded_columns.joblib")
+    preprocessor = joblib.load(Path(models_dir) / "preprocessor.joblib")
     explainer = shap.TreeExplainer(model)
-    return model, explainer, encoded_columns
+    return model, explainer, encoded_columns, preprocessor
 
 
 config = load_config()
-model, explainer, encoded_columns = load_artifacts(config["paths"]["model_output_dir"])
+model, explainer, encoded_columns, preprocessor = load_artifacts(
+    config["paths"]["model_output_dir"]
+)
 
 with st.sidebar:
     st.header("Applicant data")
@@ -86,7 +89,11 @@ client_df = pd.DataFrame(
         }
     ]
 )
-client_encoded = pd.get_dummies(client_df).reindex(columns=encoded_columns, fill_value=0)
+# Same cleaning and encoding as in training. The hard rules below use the
+# original values.
+client_encoded = pd.get_dummies(preprocessor.transform(client_df)).reindex(
+    columns=encoded_columns, fill_value=0
+)
 
 if st.button("Evaluate application"):
     # Layer 1: hard rules. If any is broken, reject without running the
