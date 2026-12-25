@@ -4,7 +4,7 @@ straight into the presentation (performance vs. interpretability trade-off).
 """
 import numpy as np
 import pandas as pd
-from src.utils.metrics import full_metrics_report, population_stability_index
+from credit_risk.models.metrics import full_metrics_report, population_stability_index
 
 
 def evaluate_model(

@@ -9,30 +9,30 @@ and an interactive demo that decide with the logistic regression.
 
 ```
 credit-risk-interpretable/
-├── config/
-│   ├── config.yaml              # Synthetic demo data
-│   └── give_me_some_credit.yaml # Real data (used by the API and the app)
-├── data/
-│   ├── raw/                     # Raw dataset (auto-generated synthetic if missing)
-│   ├── processed/                # Clean dataset, with a train/val/test column
-│   └── external/                 # External sources (credit bureau, etc.)
-├── src/
-│   ├── data/                     # Data loading, split and cleaning
+├── credit_risk/                  # The Python package
+│   ├── config.py                 # Loads a configuration file
+│   ├── scoring.py                # Decision logic shared by the API and the app
+│   ├── data/                     # Loading, synthetic data, split and cleaning
 │   ├── features/                 # WOE/IV binning
-│   ├── models/                   # Training (Logistic, EBM, XGBoost) and evaluation
+│   ├── models/                   # Training, evaluation and metrics
 │   ├── interpretability/         # SHAP and native EBM explainability
 │   ├── fairness/                 # Bias audit (disparate impact)
-│   ├── rules/                    # Hard rules applied before the model
-│   ├── utils/                    # Metrics (AUC, KS, Gini, PSI) and DTI calculation
-│   └── scoring.py                # Scoring logic shared by the API and the app
+│   └── policy/                   # Hard rules, DTI and policy report
 ├── api/                          # Scoring API (FastAPI)
 ├── app/                          # Interactive demo (Streamlit)
-├── models/                       # Trained models and preprocessor (.joblib)
-├── reports/
-│   ├── figures/                  # Generated SHAP plots
+├── config/
+│   ├── give_me_some_credit.yaml  # Real data (used by the API and the app)
+│   └── synthetic.yaml            # Synthetic demo data
+├── data/
+│   ├── raw/                      # Original datasets
+│   └── processed/                # Clean datasets, with a train/val/test column
+├── models/                       # Trained models, one folder per configuration
+├── reports/                      # Generated reports, one folder per configuration
+├── docs/
 │   └── model_card.md             # Model risk document / model card
 ├── tests/                        # Unit tests (pytest)
 ├── pipeline.py                   # End-to-end orchestrator
+├── pyproject.toml                # Test settings
 ├── requirements.txt
 └── Makefile
 ```
@@ -60,8 +60,8 @@ make app          # opens in the browser
 make test
 ```
 
-If no real dataset is placed in `data/raw/credit_data.csv`, the pipeline
-automatically generates a synthetic dataset with the same column structure,
+Without `--config`, the pipeline uses `config/synthetic.yaml`: if
+`data/raw/credit_data.csv` does not exist, it generates a synthetic dataset with the same column structure,
 so the whole pipeline can be run and validated right away. The API and the app
 need the real data.
 
@@ -73,7 +73,7 @@ The three models can be trained on the Kaggle dataset
 `data/raw/` and run `make train`. The models and reports go to their own
 `give_me_some_credit/` folders inside `models/` and `reports/`.
 
-The loader (`src/data/give_me_some_credit.py`) corrects known problems of the
+The loader (`credit_risk/data/give_me_some_credit.py`) corrects known problems of the
 file, such as the debt ratio being an amount in dollars when income is missing.
 
 ## How the API and the app decide
@@ -113,7 +113,7 @@ Amounts are in the currency of the training data, which looks like US dollars.
 
 ## Generated reports
 
-| File in `reports/`              | Content                                                    |
+| File in `reports/<config>/`     | Content                                                    |
 | ------------------------------- | ---------------------------------------------------------- |
 | `model_comparison.csv`          | AUC, Gini, KS, F1 and PSI of the three models              |
 | `cutoff_table.csv`              | Approval and default rate per cutoff, models alone         |
@@ -139,6 +139,6 @@ Amounts are in the currency of the training data, which looks like US dollars.
   limit.
 - WOE/IV binning follows the standard banking industry process for scorecard
   variables.
-- `PSI` (Population Stability Index) is implemented in `src/utils/metrics.py`
+- `PSI` (Population Stability Index) is implemented in `credit_risk/models/metrics.py`
   for post-deployment drift monitoring. The pipeline reports it between the
   validation and test scores.

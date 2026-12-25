@@ -11,13 +11,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.load_data import _generate_synthetic_data, load_config, load_raw_data
-from src.data.preprocess import prepare_data
-from src.features.build_features import fit_woe_binning, transform_to_woe
-from src.models.train_ebm import train_ebm
-from src.models.train_logistic import train_logistic_regression
-from src.models.train_xgboost import train_xgboost
-from src.scoring import SERVING_CONFIG
+from credit_risk.config import load_config
+from credit_risk.data.load import load_raw_data
+from credit_risk.data.synthetic import generate_synthetic_data
+from credit_risk.data.preprocess import prepare_data
+from credit_risk.features.woe import fit_woe_binning, transform_to_woe
+from credit_risk.models.train_ebm import train_ebm
+from credit_risk.models.train_logistic import train_logistic_regression
+from credit_risk.models.train_xgboost import train_xgboost
+from credit_risk.scoring import SERVING_CONFIG
 
 
 @pytest.fixture(scope="session")
@@ -27,7 +29,7 @@ def config():
 
 @pytest.fixture(scope="session")
 def raw_data():
-    return _generate_synthetic_data(n_samples=2000, seed=42)
+    return generate_synthetic_data(n_samples=2000, seed=42)
 
 
 @pytest.fixture(scope="session")

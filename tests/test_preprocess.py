@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.preprocess import Preprocessor, prepare_data
+from credit_risk.data.preprocess import Preprocessor, prepare_data
 
 SMALL_CONFIG = {"features": {"numeric_columns": ["income"], "categorical_columns": ["type"]}}
 

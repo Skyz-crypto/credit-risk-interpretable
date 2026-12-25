@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from src.data.load_data import load_config
-from src.rules.hard_rules import evaluate_hard_rules, manual_review_reasons
-from src.utils.financial import calculate_debt_to_income, monthly_loan_payment
+from credit_risk.config import load_config
+from credit_risk.policy.rules import evaluate_hard_rules, manual_review_reasons
+from credit_risk.policy.dti import calculate_debt_to_income, monthly_loan_payment
 
 
 def test_monthly_payment_known_value():

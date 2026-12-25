@@ -6,8 +6,8 @@ import pytest
 from sklearn.metrics import roc_auc_score
 from xgboost import XGBClassifier
 
-from src.data.preprocess import prepare_data
-from src.models.train_xgboost import train_xgboost
+from credit_risk.data.preprocess import prepare_data
+from credit_risk.models.train_xgboost import train_xgboost
 
 
 def test_risk_never_moves_in_the_wrong_direction(trained, config):

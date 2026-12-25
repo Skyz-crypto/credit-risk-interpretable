@@ -1,6 +1,6 @@
 """
 High-performance model: XGBoost. It is explained post-hoc with SHAP
-(see src/interpretability/shap_explainer.py).
+(see credit_risk/interpretability/shap_explainer.py).
 
 Two limits keep it from learning noise:
 - Early stopping: it stops adding trees when validation stops improving.

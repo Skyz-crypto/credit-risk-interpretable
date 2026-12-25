@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.main
-from src.scoring import Scorer
+from credit_risk.scoring import Scorer
 
 
 @pytest.fixture

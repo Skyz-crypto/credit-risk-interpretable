@@ -8,9 +8,9 @@ from typing import Callable, Tuple
 import numpy as np
 import pandas as pd
 
-from src.fairness.bias_check import audit_protected_attributes
-from src.rules.hard_rules import evaluate_hard_rules, manual_review_reasons
-from src.utils.financial import monthly_loan_payment
+from credit_risk.fairness.bias_check import audit_protected_attributes
+from credit_risk.policy.rules import evaluate_hard_rules, manual_review_reasons
+from credit_risk.policy.dti import monthly_loan_payment
 
 
 def rule_masks(clients: pd.DataFrame, config: dict) -> Tuple[np.ndarray, np.ndarray]:

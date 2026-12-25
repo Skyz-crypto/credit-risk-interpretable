@@ -2,9 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.give_me_some_credit import COLUMN_NAMES, load_give_me_some_credit
-from src.data.load_data import load_config, load_raw_data
-from src.data.preprocess import Preprocessor
+from credit_risk.data.give_me_some_credit import COLUMN_NAMES, load_give_me_some_credit
+from credit_risk.config import load_config
+from credit_risk.data.load import load_raw_data
+from credit_risk.data.preprocess import Preprocessor
 
 NORMAL = {
     "SeriousDlqin2yrs": 0,

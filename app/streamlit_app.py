@@ -8,15 +8,15 @@ from pathlib import Path
 
 # Streamlit runs this script as a standalone file, not as part of the
 # package, so by default it only adds app/ to sys.path. We manually add the
-# project root so `src` can be imported.
+# project root so `credit_risk` can be imported.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
 import streamlit as st
-from src.data.give_me_some_credit import MAX_CREDIT_UTILIZATION
-from src.data.load_data import load_config
-from src.scoring import SERVING_CONFIG, Scorer, load_artifacts
-from src.utils.financial import calculate_debt_to_income
+from credit_risk.data.give_me_some_credit import MAX_CREDIT_UTILIZATION
+from credit_risk.config import load_config
+from credit_risk.scoring import SERVING_CONFIG, Scorer, load_artifacts
+from credit_risk.policy.dti import calculate_debt_to_income
 
 st.set_page_config(page_title="Interpretable Credit Risk System", layout="wide")
 st.title("Credit Risk Prediction System")

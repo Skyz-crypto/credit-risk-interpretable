@@ -1,5 +1,5 @@
 import numpy as np
-from src.utils.metrics import ks_statistic, gini_coefficient, full_metrics_report
+from credit_risk.models.metrics import ks_statistic, gini_coefficient, full_metrics_report
 
 
 def test_gini_perfect_separation():

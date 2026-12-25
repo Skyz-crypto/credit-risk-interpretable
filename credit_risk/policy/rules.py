@@ -5,7 +5,7 @@ already break a basic credit policy (unsustainable DTI, underage, etc.):
 they are rejected right away, without running the model or spending compute
 on a SHAP explanation that would not change the decision.
 
-The thresholds live in config.yaml (hard_rules section) so policy can be
+The thresholds live in the configuration file (hard_rules section) so policy can be
 adjusted without touching code.
 """
 from typing import List

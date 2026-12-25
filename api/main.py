@@ -12,8 +12,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from api.schemas import ClientRequest, ScoreResponse
-from src.data.load_data import load_config
-from src.scoring import SERVING_CONFIG, Scorer
+from credit_risk.config import load_config
+from credit_risk.scoring import SERVING_CONFIG, Scorer
 
 scorer = None
 

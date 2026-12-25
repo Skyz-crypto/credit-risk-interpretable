@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.fairness.bias_check import audit_protected_attributes
+from credit_risk.fairness.bias_check import audit_protected_attributes
 
 
 def test_audit_flags_the_disadvantaged_group():

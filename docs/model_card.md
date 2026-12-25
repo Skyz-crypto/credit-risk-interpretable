@@ -51,8 +51,8 @@ expected direction.
 
 - Protected groups evaluated:
 - Disparate impact ratio per group: the models alone in
-  `fairness_disparate_impact.csv`, the full policy (DTI rules, cutoff and
-  manual review) in `policy_fairness.csv`
+  `reports/<config>/fairness_disparate_impact.csv`, the full policy (DTI rules, cutoff and
+  manual review) in `reports/<config>/policy_fairness.csv`
 - Findings and mitigations applied:
 
 ## 7. Model layers

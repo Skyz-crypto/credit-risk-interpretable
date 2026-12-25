@@ -2,11 +2,11 @@ import joblib
 import numpy as np
 import pytest
 
-from src.features.build_features import get_information_value_table
-from src.interpretability.ebm_explainer import get_global_importance, get_shape_functions
-from src.interpretability.shap_explainer import compute_shap_values
-from src.models.evaluate import build_comparison_table, evaluate_model
-from src.models.train_logistic import coefficients_to_scorecard
+from credit_risk.features.woe import get_information_value_table
+from credit_risk.interpretability.ebm_explainer import get_global_importance, get_shape_functions
+from credit_risk.interpretability.shap_explainer import compute_shap_values
+from credit_risk.models.evaluate import build_comparison_table, evaluate_model
+from credit_risk.models.train_logistic import coefficients_to_scorecard
 
 MODEL_NAMES = ["logistic", "ebm", "xgboost"]
 

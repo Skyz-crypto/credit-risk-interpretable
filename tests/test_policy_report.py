@@ -2,10 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.load_data import load_raw_data
-from src.data.preprocess import Preprocessor, prepare_data
-from src.rules.policy_report import build_policy_report
-from src.scoring import Scorer
+from credit_risk.data.load import load_raw_data
+from credit_risk.data.preprocess import Preprocessor, prepare_data
+from credit_risk.policy.report import build_policy_report
+from credit_risk.scoring import Scorer
 
 CONFIG = {
     "features": {"numeric_columns": ["debt_to_income", "risk"], "categorical_columns": []},

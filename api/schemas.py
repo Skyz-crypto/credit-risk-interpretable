@@ -2,7 +2,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.data.give_me_some_credit import MAX_CREDIT_UTILIZATION
+from credit_risk.data.give_me_some_credit import MAX_CREDIT_UTILIZATION
 
 
 class ClientRequest(BaseModel):

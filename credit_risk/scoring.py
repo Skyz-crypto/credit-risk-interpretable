@@ -11,9 +11,9 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from src.features.build_features import transform_to_woe
-from src.rules.hard_rules import evaluate_hard_rules, manual_review_reasons
-from src.utils.financial import calculate_debt_to_income
+from credit_risk.features.woe import transform_to_woe
+from credit_risk.policy.rules import evaluate_hard_rules, manual_review_reasons
+from credit_risk.policy.dti import calculate_debt_to_income
 
 SERVING_CONFIG = "config/give_me_some_credit.yaml"
 ARTIFACT_NAMES = ("preprocessor", "binning_process", "logistic_model")

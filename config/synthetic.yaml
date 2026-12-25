@@ -80,6 +80,6 @@ models:
     colsample_bytree: 0.8
 
 paths:
-  model_output_dir: "models/"
-  reports_dir: "reports/"
-  figures_dir: "reports/figures/"
+  model_output_dir: "models/synthetic/"
+  reports_dir: "reports/synthetic/"
+  figures_dir: "reports/synthetic/figures/"

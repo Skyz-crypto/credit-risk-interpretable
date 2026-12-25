@@ -10,31 +10,32 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from src.data.load_data import load_config, load_raw_data
-from src.data.preprocess import prepare_data
-from src.features.build_features import (
+from credit_risk.config import load_config
+from credit_risk.data.load import load_raw_data
+from credit_risk.data.preprocess import prepare_data
+from credit_risk.features.woe import (
     fit_woe_binning,
     transform_to_woe,
     get_information_value_table,
 )
-from src.models.train_logistic import coefficients_to_scorecard, train_logistic_regression
-from src.models.train_ebm import train_ebm
-from src.models.train_xgboost import train_xgboost
-from src.models.evaluate import evaluate_model, build_comparison_table, build_cutoff_table
-from src.interpretability.ebm_explainer import get_global_importance, get_shape_functions
-from src.interpretability.shap_explainer import (
+from credit_risk.models.train_logistic import coefficients_to_scorecard, train_logistic_regression
+from credit_risk.models.train_ebm import train_ebm
+from credit_risk.models.train_xgboost import train_xgboost
+from credit_risk.models.evaluate import evaluate_model, build_comparison_table, build_cutoff_table
+from credit_risk.interpretability.ebm_explainer import get_global_importance, get_shape_functions
+from credit_risk.interpretability.shap_explainer import (
     compute_shap_values,
     plot_global_summary,
     plot_local_waterfall,
 )
-from src.fairness.bias_check import audit_protected_attributes
-from src.rules.policy_report import build_policy_report
+from credit_risk.fairness.bias_check import audit_protected_attributes
+from credit_risk.policy.report import build_policy_report
 
 
 CUTOFFS = [0.03, 0.05, 0.08, 0.10, 0.14, 0.20, 0.30, 0.50]
 
 
-def main(config_path: str = "config/config.yaml"):
+def main(config_path: str = "config/synthetic.yaml"):
     config = load_config(config_path)
     models_dir = Path(config["paths"]["model_output_dir"])
     figures_dir = Path(config["paths"]["figures_dir"])
@@ -157,5 +158,5 @@ def main(config_path: str = "config/config.yaml"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train and compare the three models.")
-    parser.add_argument("--config", default="config/config.yaml", help="configuration file")
+    parser.add_argument("--config", default="config/synthetic.yaml", help="configuration file")
     main(parser.parse_args().config)

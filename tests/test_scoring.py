@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.load_data import load_config
-from src.models.train_logistic import train_logistic_regression
-from src.scoring import SERVING_CONFIG, Scorer
+from credit_risk.config import load_config
+from credit_risk.models.train_logistic import train_logistic_regression
+from credit_risk.scoring import SERVING_CONFIG, Scorer
 
 
 @pytest.fixture(scope="module")

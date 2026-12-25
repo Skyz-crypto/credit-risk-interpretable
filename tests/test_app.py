@@ -4,15 +4,15 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-import src.data.load_data
-from src.scoring import Scorer
+import credit_risk.config
+from credit_risk.scoring import Scorer
 
 APP_PATH = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
 @pytest.fixture
 def app(serving_config, monkeypatch):
-    monkeypatch.setattr(src.data.load_data, "load_config", lambda *args: serving_config)
+    monkeypatch.setattr(credit_risk.config, "load_config", lambda *args: serving_config)
     st.cache_resource.clear()
     return AppTest.from_file(APP_PATH, default_timeout=60).run()
 
