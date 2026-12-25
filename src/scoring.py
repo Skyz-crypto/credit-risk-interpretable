@@ -1,6 +1,7 @@
 """
 Scoring of one application, shared by the API and the app:
 hard rules first, then the logistic regression on WOE with its explanation.
+The decision is APPROVE, REVIEW (a person must check it) or REJECT.
 
 The models are the ones trained on real data:
 python pipeline.py --config config/give_me_some_credit.yaml
@@ -11,7 +12,7 @@ import joblib
 import pandas as pd
 
 from src.features.build_features import transform_to_woe
-from src.rules.hard_rules import evaluate_hard_rules
+from src.rules.hard_rules import evaluate_hard_rules, manual_review_reasons
 from src.utils.financial import calculate_debt_to_income
 
 SERVING_CONFIG = "config/give_me_some_credit.yaml"
@@ -69,10 +70,20 @@ class Scorer:
         # A logistic regression explains itself: the log-odds of default is
         # the intercept plus coefficient * WOE of each variable.
         contributions = dict(zip(features, (self.model.coef_[0] * woe.iloc[0].to_numpy()).tolist()))
+        # Layer 3: manual review. It never rescues a rejection by the model:
+        # it only holds back an approval.
+        review_reasons = []
+        if probability >= self.cutoff:
+            decision = "REJECT"
+        else:
+            review_reasons = manual_review_reasons(data, self.config)
+            decision = "REVIEW" if review_reasons else "APPROVE"
+
         return {
-            "decision": "REJECT" if probability >= self.cutoff else "APPROVE",
+            "decision": decision,
             "stage": "model",
             "rejection_reasons": [],
+            "review_reasons": review_reasons,
             "probability_of_default": probability,
             "base_value": float(self.model.intercept_[0]),
             # Largest effect first. Positive raises the risk, negative lowers it.

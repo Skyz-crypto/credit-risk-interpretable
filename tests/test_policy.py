@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from src.data.load_data import load_config
-from src.rules.hard_rules import evaluate_hard_rules
+from src.rules.hard_rules import evaluate_hard_rules, manual_review_reasons
 from src.utils.financial import calculate_debt_to_income, monthly_loan_payment
 
 
@@ -35,6 +35,19 @@ def test_invalid_income_raises(income):
 def test_hard_rule_limits(dti, age, expected_reasons):
     config = {"hard_rules": {"max_dti": 0.5, "min_age": 18}}
     assert len(evaluate_hard_rules({"debt_to_income": dti, "age": age}, config)) == expected_reasons
+
+
+@pytest.mark.parametrize("dti, needs_review", [(0.5, False), (0.51, True), (0.8, True)])
+def test_manual_review_limit(dti, needs_review):
+    config = {"hard_rules": {"review_dti": 0.5, "max_dti": 0.8, "min_age": 18}}
+    client = {"debt_to_income": dti, "age": 30}
+    assert not evaluate_hard_rules(client, config)
+    assert bool(manual_review_reasons(client, config)) is needs_review
+
+
+def test_without_review_limit_nothing_goes_to_review():
+    config = {"hard_rules": {"max_dti": 0.5, "min_age": 18}}
+    assert manual_review_reasons({"debt_to_income": 0.49}, config) == []
 
 
 def test_config_loads_from_any_folder(tmp_path, monkeypatch):

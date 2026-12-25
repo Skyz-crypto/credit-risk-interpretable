@@ -31,9 +31,10 @@ class ClientRequest(BaseModel):
 
 
 class ScoreResponse(BaseModel):
-    decision: str
+    decision: str  # "APPROVE" | "REVIEW" | "REJECT"
     stage: str  # "hard_rules" | "model"
     rejection_reasons: list[str] = []
+    review_reasons: list[str] = []
     probability_of_default: Optional[float] = None
     base_value: Optional[float] = None
     top_contributions: Optional[dict] = None

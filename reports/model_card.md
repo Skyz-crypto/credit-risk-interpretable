@@ -50,15 +50,19 @@ expected direction.
 ## 6. Bias analysis (fair lending)
 
 - Protected groups evaluated:
-- Disparate impact ratio per group:
+- Disparate impact ratio per group: the models alone in
+  `fairness_disparate_impact.csv`, the full policy (DTI rules, cutoff and
+  manual review) in `policy_fairness.csv`
 - Findings and mitigations applied:
 
 ## 7. Model layers
 
 - The application is automatically denied before running the model when age is under 18
-- Likewise when the debt-to-income, including the requested loan, is > 0.5
+- Likewise when the debt-to-income, including the requested loan, is > 0.8
 - The model then rejects when the probability of default is 14% or more
   (breakeven for an assumed 10% margin and 60% loss given default)
+- Applications the model accepts with a debt-to-income above 0.5 (up to 0.8)
+  go to manual review
 
 ## 8. Production monitoring plan
 

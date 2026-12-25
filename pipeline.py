@@ -28,6 +28,7 @@ from src.interpretability.shap_explainer import (
     plot_local_waterfall,
 )
 from src.fairness.bias_check import audit_protected_attributes
+from src.rules.policy_report import build_policy_report
 
 
 CUTOFFS = [0.03, 0.05, 0.08, 0.10, 0.14, 0.20, 0.30, 0.50]
@@ -41,10 +42,10 @@ def main(config_path: str = "config/config.yaml"):
     for directory in (models_dir, figures_dir, reports_dir):
         directory.mkdir(parents=True, exist_ok=True)
 
-    print("1/7 - Loading data...")
+    print("1/8 - Loading data...")
     df = load_raw_data(config)
 
-    print("2/7 - Train/val/test split and cleaning...")
+    print("2/8 - Train/val/test split and cleaning...")
     data = prepare_data(df, config)
     X_train, X_val, X_test = data.X_train, data.X_val, data.X_test
     y_train, y_test = data.y_train, data.y_test
@@ -54,7 +55,7 @@ def main(config_path: str = "config/config.yaml"):
     processed_path.parent.mkdir(parents=True, exist_ok=True)
     data.to_frame().to_parquet(processed_path)
 
-    print("3/7 - WOE/IV binning...")
+    print("3/8 - WOE/IV binning...")
     binning_process = fit_woe_binning(X_train, y_train, config)
     iv_table = get_information_value_table(binning_process)
     print(iv_table.to_string(index=False))
@@ -63,7 +64,7 @@ def main(config_path: str = "config/config.yaml"):
     X_val_woe = transform_to_woe(binning_process, X_val)
     X_test_woe = transform_to_woe(binning_process, X_test)
 
-    print("4/7 - Training models...")
+    print("4/8 - Training models...")
     logreg = train_logistic_regression(X_train_woe, y_train, config)
 
     # EBM and XGBoost work on the original variables with one-hot encoding.
@@ -75,7 +76,7 @@ def main(config_path: str = "config/config.yaml"):
     xgb = train_xgboost(X_train_enc, y_train, X_val_enc, data.y_val, config)
     print(f"XGBoost stopped at {xgb.best_iteration + 1} trees")
 
-    print("5/7 - Evaluating and comparing...")
+    print("5/8 - Evaluating and comparing...")
     cutoff = config["decision"]["cutoff"]
     results = [
         evaluate_model(logreg, X_val_woe, X_test_woe, y_test, "Logistic Regression (WOE)", cutoff),
@@ -93,11 +94,11 @@ def main(config_path: str = "config/config.yaml"):
         "XGBoost": xgb.predict_proba(X_test_enc)[:, 1],
     }
     cutoff_table = build_cutoff_table(probabilities, y_test, CUTOFFS)
-    print("\n=== Cutoff table ===")
+    print("\n=== Cutoff table (models alone, without the DTI rules) ===")
     print(cutoff_table.to_string(index=False))
     cutoff_table.to_csv(reports_dir / "cutoff_table.csv", index=False)
 
-    print("\n6/7 - Generating explainability (scorecard, EBM and SHAP)...")
+    print("\n6/8 - Generating explainability (scorecard, EBM and SHAP)...")
     scorecard = coefficients_to_scorecard(logreg, list(X_train_woe.columns))
     scorecard.to_csv(reports_dir / "scorecard.csv", index=False)
     get_global_importance(ebm).to_csv(reports_dir / "ebm_importance.csv", index=False)
@@ -108,7 +109,7 @@ def main(config_path: str = "config/config.yaml"):
         shap_values, 0, figures_dir / "shap_waterfall_client0.png"
     )
 
-    print("7/7 - Bias audit (fair lending)...")
+    print("7/8 - Bias audit of the models alone, without the DTI rules...")
     audits = []
     for name, prob in probabilities.items():
         audit = audit_protected_attributes((prob >= cutoff).astype(int), data.protected_test)
@@ -118,6 +119,28 @@ def main(config_path: str = "config/config.yaml"):
     print(f"Cutoff: {cutoff}")
     print(di.to_string(index=False))
     di.to_csv(reports_dir / "fairness_disparate_impact.csv", index=False)
+
+    print("\n8/8 - Policy report: DTI rules, cutoff and manual review together...")
+    # For logistic regression, the model that the API and the app use.
+    outcomes, policy_audit, without_dti = build_policy_report(
+        data.raw_test,
+        X_test,
+        y_test,
+        data.protected_test,
+        data.preprocessor,
+        lambda X: logreg.predict_proba(transform_to_woe(binning_process, X))[:, 1],
+        config,
+        CUTOFFS,
+    )
+    outcomes.to_csv(reports_dir / "policy_outcomes.csv", index=False)
+    policy_audit.to_csv(reports_dir / "policy_fairness.csv", index=False)
+    if without_dti:
+        print(f"Left out: {without_dti} borrowers without income (no DTI)")
+    print(f"Shares of applicants at cutoff {cutoff}:")
+    print(outcomes[outcomes["cutoff"] == cutoff].to_string(index=False))
+    alerts = policy_audit[policy_audit["alert"]]
+    print("\nGroups below 80% of the best group's approval rate:")
+    print(alerts.to_string(index=False) if len(alerts) else "none")
 
     print("\nSaving trained models and artifacts...")
     joblib.dump(logreg, models_dir / "logistic_model.joblib")

@@ -95,6 +95,11 @@ if st.button("Evaluate application"):
         col1.metric("Probability of default", f"{result['probability_of_default']:.1%}")
         col2.metric("Rejected from", f"{scorer.cutoff:.0%}")
         col3.metric("Suggested decision", result["decision"])
+        if result["review_reasons"]:
+            st.warning(
+                "Manual review required: the model accepts the risk, but "
+                + "; ".join(result["review_reasons"])
+            )
 
         st.subheader("Why this decision?")
         st.caption("Positive values raise the risk, negative values lower it (log-odds).")

@@ -50,6 +50,7 @@ class PreparedData:
     y_test: pd.Series
     protected_test: pd.DataFrame  # only for the fairness audit
     preprocessor: Preprocessor
+    raw_test: pd.DataFrame  # original values, for the policy report
 
     def to_frame(self) -> pd.DataFrame:
         """All the clean data in one table, with a column for the split."""
@@ -81,6 +82,7 @@ def prepare_data(df: pd.DataFrame, config: dict) -> PreparedData:
         y_test=y_test,
         protected_test=df.loc[X_test.index, config["features"]["protected_attributes"]],
         preprocessor=preprocessor,
+        raw_test=df.loc[X_test.index],
     )
 
 

@@ -36,8 +36,12 @@ woe_binning:
 
 # Hard rules, evaluated by the API and the app BEFORE the model. The DTI
 # includes the payment of the requested loan.
+# - DTI above max_dti: rejected without running the model.
+# - DTI above review_dti (up to max_dti): the model runs, and an application
+#   it would approve goes to manual review instead.
 hard_rules:
-  max_dti: 0.5
+  review_dti: 0.5
+  max_dti: 0.8
   min_age: 18
 
 # Probability of default from which an application is rejected. About the
@@ -45,6 +49,13 @@ hard_rules:
 # 0.10 / (0.10 + 0.60).
 decision:
   cutoff: 0.14
+
+# Loans used by the policy reports. The dataset has no loan amounts, so the DTI
+# rules are measured by adding the payment of these example loans to each
+# borrower's existing debt (0 = existing debt only).
+policy_report:
+  loan_amounts: [0, 5000, 10000]
+  loan_term_months: 36
 
 # Direction of risk: 1 = more of it can never lower the probability of
 # default, -1 = more of it can never raise it. Applies to the logistic

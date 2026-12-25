@@ -46,6 +46,14 @@ def test_zero_income_cannot_be_evaluated(app):
     assert not app.button
 
 
+def test_high_dti_shows_manual_review(app):
+    _input(app, "Existing monthly debt (mortgage, loans, cards)").set_value(2500).run()
+    app.button[0].click().run()
+    assert not app.exception
+    assert {m.label: m.value for m in app.metric}["Suggested decision"] == "REVIEW"
+    assert "Manual review required" in app.warning[0].value
+
+
 def test_unaffordable_loan_is_rejected(app):
     _input(app, "Requested amount").set_value(900_000).run()
     app.button[0].click().run()

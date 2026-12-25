@@ -29,3 +29,13 @@ def evaluate_hard_rules(client: dict, config: dict) -> List[str]:
         )
 
     return reasons
+
+
+def manual_review_reasons(client: dict, config: dict) -> List[str]:
+    """Reasons why a person must check an application before it can be
+    approved. Only meaningful for applications that passed the hard rules.
+    Without review_dti in the configuration there is no manual review."""
+    review_dti = config["hard_rules"].get("review_dti")
+    if review_dti is None or client["debt_to_income"] <= review_dti:
+        return []
+    return [f"DTI {client['debt_to_income']:.2f} is above {review_dti:.2f}"]

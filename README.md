@@ -79,10 +79,15 @@ file, such as the debt ratio being an amount in dollars when income is missing.
 ## How the API and the app decide
 
 1. **Hard rules:** age at least 18, and DTI (existing debt plus the payment of
-   the requested loan) at most 50%.
+   the requested loan) at most 80%.
 2. **Model:** logistic regression on WOE. The application is rejected when the
-   probability of default is **14% or more** (`decision.cutoff` in
-   `config/give_me_some_credit.yaml`).
+   probability of default is **14% or more** (`decision.cutoff`).
+3. **Manual review:** if the model accepts the risk but the DTI is above 50%,
+   the answer is `REVIEW` instead of `APPROVE`.
+
+The limits are in `config/give_me_some_credit.yaml`. The policy reports of the
+pipeline measure these three steps together. Since the Kaggle data has no loan
+amounts, they use the example loans set in `policy_report`.
 
 The explanation is the model itself: each variable adds or subtracts
 `coefficient * WOE` to the log-odds of default.
@@ -111,12 +116,14 @@ Amounts are in the currency of the training data, which looks like US dollars.
 | File in `reports/`              | Content                                                    |
 | ------------------------------- | ---------------------------------------------------------- |
 | `model_comparison.csv`          | AUC, Gini, KS, F1 and PSI of the three models              |
-| `cutoff_table.csv`              | Approval and default rate for each cutoff                  |
+| `cutoff_table.csv`              | Approval and default rate per cutoff, models alone         |
+| `policy_outcomes.csv`           | Approved, review and rejected with DTI rules, per cutoff   |
+| `policy_fairness.csv`           | Disparate impact of the full policy at the chosen cutoff   |
 | `iv_table.csv`                  | Information Value of each variable and its interpretation  |
 | `scorecard.csv`                 | Logistic regression as scorecard points                    |
 | `ebm_importance.csv`            | Global importance of each EBM term                         |
 | `ebm_shape_functions.csv`       | How much each range of values adds to the EBM score        |
-| `fairness_disparate_impact.csv` | Approval rate and disparate impact by gender and age group |
+| `fairness_disparate_impact.csv` | Disparate impact of the models alone, by protected group   |
 | `figures/`                      | SHAP plots for XGBoost                                     |
 
 ## Design notes

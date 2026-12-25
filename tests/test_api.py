@@ -25,6 +25,13 @@ def test_valid_client_is_scored(client, serving_config, application):
     assert len(body["top_contributions"]) == 5
 
 
+def test_high_dti_goes_to_manual_review(client, application):
+    body = client.post("/score", json={**application, "other_monthly_debt": 3500}).json()
+    assert body["decision"] == "REVIEW"
+    assert "DTI" in body["review_reasons"][0]
+    assert body["probability_of_default"] < 0.14
+
+
 def test_unaffordable_loan_is_rejected_by_hard_rules(client, application):
     body = client.post("/score", json={**application, "loan_amount": 5_000_000}).json()
     assert body["decision"] == "REJECT"

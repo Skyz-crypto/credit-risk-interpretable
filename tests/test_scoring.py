@@ -14,8 +14,28 @@ def scorer(serving_config):
     return Scorer(serving_config)
 
 
-def test_cutoff_is_14_percent():
-    assert load_config(SERVING_CONFIG)["decision"]["cutoff"] == 0.14
+def test_policy_limits():
+    config = load_config(SERVING_CONFIG)
+    assert config["decision"]["cutoff"] == 0.14
+    assert config["hard_rules"]["review_dti"] == 0.5
+    assert config["hard_rules"]["max_dti"] == 0.8
+
+
+@pytest.mark.parametrize(
+    "changes, decision, stage",
+    [
+        ({}, "APPROVE", "model"),  # DTI 15%
+        ({"other_monthly_debt": 3500}, "REVIEW", "model"),  # DTI 65%
+        ({"other_monthly_debt": 5000}, "REJECT", "hard_rules"),  # DTI 90%
+        # The review never rescues an application the model rejects.
+        ({"other_monthly_debt": 3500, "num_late_90": 3, "credit_utilization": 1.2},
+         "REJECT", "model"),
+    ],
+)
+def test_decision_by_dti_and_risk(scorer, application, changes, decision, stage):
+    result = scorer.score({**application, **changes})
+    assert (result["decision"], result["stage"]) == (decision, stage)
+    assert bool(result.get("review_reasons")) is (decision == "REVIEW")
 
 
 def test_decision_changes_exactly_at_the_cutoff(scorer, serving_config, application):
